@@ -1,40 +1,88 @@
-# SysBar
+<h1 align="center">SysBar</h1>
 
-A small always-on-top system monitor for macOS (Apple Silicon). It floats over every app and Space and shows:
+<p align="center">
+  A tiny always-on-top system monitor for Apple Silicon Macs.<br>
+  CPU · GPU · heat · RAM · network · storage, in a bar you can park on any edge of any screen.
+</p>
 
-- CPU usage (total and per core)
-- GPU usage
-- Heat: CPU die temperature (average and hottest core), SSD, battery, and the macOS thermal state
-- RAM used (same formula as Activity Monitor's "Memory Used") and swap
-- Network download/upload speed and totals since launch
-- Storage free/used on the startup disk
+<p align="center">
+  <img src="docs/hero.png" alt="SysBar as a horizontal bar, expanded details panel, and vertical strip" width="900">
+</p>
 
-## How it behaves
+---
 
-- **Horizontal at the top or bottom, vertical at the sides.** Drag the bar anywhere, on any display. Drop it near the left or right edge and it turns into a vertical strip stuck to that side. Drop it anywhere else and it stays a horizontal bar, snapping flush to the top or bottom edge when close.
-- **Top edge:** on displays without a notch it sits flush with the very top of the screen. On the MacBook's built-in screen it sits just under the menu bar, so the notch doesn't hide it.
-- **Click to expand** into a details panel with 90-second graphs for each stat. It grows away from the edge it's docked to. Click again to collapse, and it goes back to exactly where it was.
-- **Right-click → Quit SysBar.**
-- Values turn green, yellow or red as they get busier. Position and orientation are remembered between launches.
+## Features
 
-## Build and run
+- **Live stats at a glance:** CPU, GPU, CPU temperature, RAM used, download and upload speed, and free disk space.
+- **Colour-coded:** each value turns green, yellow or red as it gets busier.
+- **Fits whichever edge you put it on:** a horizontal bar at the top or bottom of the screen, a vertical strip on the left or right side.
+- **Click for details:** a panel with 90-second graphs, per-core CPU bars, every temperature sensor, memory and swap, network totals and disk usage.
+- **Stays out of the way:** floats above every app, every Space and full-screen windows, with no Dock icon.
+- **Remembers its spot:** position and orientation are kept between launches.
+- **Native and light:** one Swift file, no dependencies, readings refreshed every 1.5 seconds.
 
-Only the Xcode Command Line Tools are needed (no Xcode project):
+## Screenshots
+
+| Horizontal bar (top or bottom) | Vertical strip (left or right) |
+| :---: | :---: |
+| <img src="docs/bar.png" alt="Horizontal bar" width="560"> | <img src="docs/vertical.png" alt="Vertical strip" width="90"> |
+
+**Expanded details panel** (click the bar):
+
+<img src="docs/expanded.png" alt="Expanded details panel" width="520">
+
+## How to use it
+
+| Action | What happens |
+| --- | --- |
+| **Drag** | Move it anywhere, on any display. |
+| **Drop near the left or right edge** | Becomes a vertical strip stuck to that side. |
+| **Drop anywhere else** | Stays a horizontal bar and snaps flush to the top or bottom edge when close. |
+| **Click** | Expands into the details panel, growing away from the edge it's docked to. Click again and it goes back exactly where it was. |
+| **Right-click** | Menu with **Quit SysBar**. |
+
+On screens without a notch the bar sits flush with the very top edge. On a MacBook's built-in screen it sits just under the menu bar, so the notch doesn't hide the middle of it.
+
+## What it measures
+
+| Stat | Source |
+| --- | --- |
+| CPU | Per-core load from `host_processor_info` |
+| GPU | `Device Utilization %` from the IOAccelerator driver |
+| Heat | CPU die sensors (average and hottest core), SSD and battery via the IOHID sensor service, plus the macOS thermal state |
+| RAM | Same formula as Activity Monitor's "Memory Used" (app + wired + compressed), plus swap |
+| Network | Wi-Fi/Ethernet (`en*`) byte counters, as speed and totals since launch |
+| Storage | Free and used space on the startup disk |
+
+## Install
+
+1. Download **SysBar.zip** from the [latest release](../../releases/latest) and unzip it.
+2. Move **SysBar.app** to your Applications folder.
+3. The app isn't notarised by Apple, so the first launch is blocked. Either right-click it and choose **Open**, or run:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/SysBar.app
+   ```
+
+Needs an Apple Silicon Mac on macOS 14 or later.
+
+## Build from source
+
+Only the Xcode Command Line Tools are needed (`xcode-select --install`), no Xcode project:
 
 ```bash
 ./build.sh
 open SysBar.app
 ```
 
-Self-check (samples every stat twice and checks the readings are sane):
+Self-check (samples every stat twice and checks each reading is sane):
 
 ```bash
 SysBar.app/Contents/MacOS/SysBar --selftest
 ```
 
-## Notes
+## Known limits
 
-- Temperatures use the private IOHID sensor API, because Apple has no public way to read them on Apple Silicon. A future macOS update could break them; every other stat uses public APIs.
-- GPU usage comes from the IOAccelerator "Device Utilization %" counter.
-- Network speed counts only `en*` interfaces (Wi-Fi/Ethernet), so VPN traffic isn't counted twice.
-- Not built (yet): launch at login, fan speed, disk read/write speed.
+- Temperatures come from a private macOS API, because Apple has no public way to read them on Apple Silicon. A future macOS update could break them. Every other stat uses public APIs.
+- Network speed counts only Wi-Fi and Ethernet, so VPN traffic isn't counted twice.
+- Not built yet: launch at login, fan speed, disk read/write speed.
